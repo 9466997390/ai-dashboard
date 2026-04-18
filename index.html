@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>AI Data Dashboard</title>
+
+  <style>
+    body {
+      font-family: Arial;
+      background: #0f172a;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    h1 {
+      color: #38bdf8;
+    }
+
+    input, button {
+      padding: 10px;
+      margin: 5px;
+      border-radius: 5px;
+      border: none;
+    }
+
+    button {
+      background: #38bdf8;
+      color: black;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #0ea5e9;
+    }
+
+    hr {
+      margin: 20px 0;
+    }
+
+    #chartImage {
+      margin-top: 20px;
+      border: 2px solid white;
+    }
+  </style>
+</head>
+<body>
+
+<h1>📊 AI Data Dashboard</h1>
+
+<h3>Upload CSV</h3>
+<input type="file" id="fileInput">
+<button onclick="uploadFile()">Upload</button>
+<p id="uploadStatus"></p>
+
+<hr>
+
+<h3>Ask Question</h3>
+<input type="text" id="question" placeholder="Ask something...">
+<button onclick="askQuestion()">Ask</button>
+<p id="answer"></p>
+
+<hr>
+
+<h3>Generate Chart</h3>
+<button onclick="getChart()">Create Chart</button>
+
+<br>
+<img id="chartImage" width="400">
+
+<p id="chartStatus"></p>
+
+<script>
+
+async function uploadFile() {
+  const fileInput = document.getElementById("fileInput");
+  const formData = new FormData();
+  formData.append("file", fileInput.files[0]);
+
+  const res = await fetch("http://127.0.0.1:8000/upload", {
+    method: "POST",
+    body: formData
+  });
+
+  const data = await res.json();
+  document.getElementById("uploadStatus").innerText = data.message;
+}
+
+async function askQuestion() {
+  const question = document.getElementById("question").value;
+
+  document.getElementById("answer").innerText = "⏳ Thinking...";
+
+  const res = await fetch(`http://127.0.0.1:8000/ask?question=${question}`);
+  const data = await res.json();
+
+  document.getElementById("answer").innerText =
+    data.answer + " (" + data.source + ")";
+}
+
+async function getChart() {
+  document.getElementById("chartStatus").innerText = "Generating chart...";
+
+  const res = await fetch("http://127.0.0.1:8000/chart");
+  const data = await res.json();
+
+  document.getElementById("chartStatus").innerText = data.message;
+
+  // 🔥 show chart
+  document.getElementById("chartImage").src =
+    "http://127.0.0.1:8000/chart?" + new Date().getTime();
+}
+
+</script>
+
+</body>
+</html>
